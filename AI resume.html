@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Resume</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --muted: #94a3b8;
+      --text: #e2e8f0;
+      --accent: #22d3ee;
+      --accent-2: #a78bfa;
+      --card: #0b1324;
+      --chip: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+    html,body { height: 100%; margin:0; font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+    body {
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(34,211,238,.12), transparent 60%),
+                  radial-gradient(1000px 700px at 120% 0%, rgba(167,139,250,.09), transparent 50%),
+                  var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));
+      border: 1px solid rgba(148,163,184,.12);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(2,8,23,.35);
+    }
+    .panel h2 { margin: 6px 0 14px; font-size: 18px; color: var(--text); }
+    .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+    .btn { cursor:pointer; border: 1px solid rgba(148,163,184,.14); background:#071028; color:var(--text); padding:8px 10px; border-radius:10px; font-weight:600; font-size:13px; }
+    .btn.primary { background: linear-gradient(135deg,var(--accent),var(--accent-2)); border: none; color:#051220; }
+    .btn.ghost { background: transparent; border-style: dashed; }
+
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .field input, .field textarea, .field select { width:100%; background:#081126; color:var(--text); border:1px solid rgba(148,163,184,.06); border-radius:10px; padding:10px; font-size:14px; }
+    .field textarea { min-height:80px; resize:vertical; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+    .small { font-size:12px; color:var(--muted); }
+
+    
+    .canvas-wrap { padding:16px; }
+    .resume {
+      width: 794px; min-height:1123px; margin:0 auto; border-radius:10px;
+      box-shadow: 0 20px 50px rgba(2,8,23,.35); overflow:hidden; display:grid; grid-template-columns:260px 1fr;
+      background: linear-gradient(180deg,#fff 0%, #fff 100%);
+    }
+
+    .left { background: #0f172a; color: #e2e8f0; padding:22px; position:relative; }
+    .left::after {
+      content:"";
+      position:absolute; right:-10px; top:20px; width:8px; height:calc(100% - 40px);
+      background: linear-gradient(180deg,var(--accent),var(--accent-2));
+      border-radius:6px; opacity:.95;
+    }
+
+    .right { background:#fff; color:#0f172a; padding:28px 32px; }
+
+    .avatar { width:120px; height:120px; border-radius:50%; object-fit:cover; border:4px solid rgba(255,255,255,.85); box-shadow:0 6px 24px rgba(0,0,0,.25); display:block; margin:0 auto; }
+    .name { font-size:26px; font-weight:700; margin-top:12px; text-align:center; color:var(--accent); }
+    .title { text-align:center; font-size:13px; color:#94a3b8; margin-top:6px; }
+
+    .section { margin-top:20px; }
+    .section h3 { font-size:12px; letter-spacing:.8px; margin:0 0 10px; color:#64748b; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+    .section h3 .dot { width:10px; height:10px; border-radius:50%; background:var(--accent); display:inline-block; }
+
+    ul.clean { list-style:none; margin:0; padding:0; }
+    .bullet { margin-bottom:8px; font-size:13px; color:#0f172a; }
+
+    .tag { display:inline-block; background:var(--accent); color:#fff; padding:6px 8px; border-radius:999px; font-size:12px; margin:4px 6px 0 0; }
+
+    .header-line { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+
+    .contact { font-size:12px; color:#cbd5e1; display:grid; gap:6px; justify-items:center; }
+    .contact a { color:inherit; text-decoration:none; }
+
+    .exp-item h4, .edu-item h4, .proj-item h4 { margin:0 0 4px; font-size:15px; }
+    .meta { font-size:12px; color:#64748b; margin-bottom:6px; }
+
+
+    .t-modern .right { background:linear-gradient(180deg,#ffffff 0%, #fbfdff 100%); }
+    .t-classic .name { font-family: Georgia, serif; color:var(--accent); }
+    .t-minimal { grid-template-columns:1fr; }
+    .t-minimal .left { display:none; }
+    .t-minimal .right { padding:40px; }
+
+    @media print {
+      body { background:#fff; }
+      .app > :not(.canvas-wrap) { display:none !important; }
+      .resume { box-shadow:none; margin:0; width:210mm; min-height:297mm; }
+    }
+
+    @media (max-width:980px) {
+      .app { grid-template-columns: 1fr; padding:12px; }
+      .resume { width:100%; transform:scale(.95); transform-origin:top center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="panel">
+      <div class="header-line" style="margin-bottom:10px;">
+        <h2>AI Resume Builder</h2>
+        <div class="toolbar">
+          <button class="btn" id="btn-random">Magic Fill</button>
+          <button class="btn" id="btn-clear">Clear</button>
+        </div>
+      </div>
+
+      <div class="field grid-2">
+        <div class="field">
+          <label>Template</label>
+          <select id="tpl">
+            <option value="t-modern">Modern</option>
+            <option value="t-classic">Classic</option>
+            <option value="t-minimal">Minimal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Accent Color</label>
+          <input type="color" id="accent" value="#22d3ee"/>
+        </div>
+      </div>
+
+      <div class="field grid-2">
+        <div class="field">
+          <label>Full Name</label>
+          <input id="name" placeholder="Puthinkumar G" />
+        </div>
+        <div class="field">
+          <label>Headline / Role</label>
+          <input id="headline" placeholder="Web Developer | Designer | Programmer" />
+        </div>
+      </div>
+
+      <div class="field grid-2">
+        <div class="field">
+          <label>Email</label>
+          <input id="email" type="email" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input id="phone" placeholder="7010514529" />
+        </div>
+      </div>
+
+      <div class="field grid-2">
+        <div class="field">
+          <label>Location</label>
+          <input id="location" placeholder="Chennai, IN" />
+        </div>
+        <div class="field">
+          <label>Website / LinkedIn / GitHub</label>
+          <input id="links" placeholder="linkedin.com/in/..., github.com/..." />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Summary</label>
+        <textarea id="summary" placeholder="2–3 lines about your experience and impact."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Skills (comma separated)</label>
+        <input id="skills" placeholder="HTML, CSS, JavaScript, React, Node.js" />
+      </div>
+
+      <div class="field">
+        <label>Experience</label>
+        <div id="exp-list"></div>
+        <button class="btn" id="add-exp">+ Add Experience</button>
+      </div>
+
+      <div class="field">
+        <label>Education</label>
+        <div id="edu-list"></div>
+        <button class="btn" id="add-edu">+ Add Education</button>
+      </div>
+
+      <div class="field">
+        <label>Projects</label>
+        <div id="proj-list"></div>
+        <button class="btn" id="add-proj">+ Add Project</button>
+      </div>
+
+      <div class="field">
+        <label>Photo</label>
+        <input id="photo" type="file" accept="image/*" />
+        <div class="small">Optional. A square image works best.</div>
+      </div>
+
+      <div class="toolbar" style="margin-top:10px;">
+        <button class="btn primary" id="btn-generate">Generate</button>
+        <button class="btn" id="btn-print">Export PDF (Print)</button>
+        <button class="btn ghost" id="btn-save">Save Draft</button>
+        <button class="btn ghost" id="btn-load">Load Draft</button>
+      </div>
+    </div>
+
+
+    <div class="canvas-wrap">
+      <div id="resume" class="resume t-modern">
+        <aside class="left">
+          <img id="avatar" class="avatar" src="" alt="Profile" style="display:none" />
+          <div class="name" id="r-name">Your Name</div>
+          <div class="title" id="r-title">Your Headline</div>
+
+          <div class="section">
+            <h3><span class="dot"></span>Contact</h3>
+            <div class="contact" id="r-contact"></div>
+          </div>
+
+          <div class="section">
+            <h3><span class="dot"></span>Skills</h3>
+            <div id="r-skills"></div>
+          </div>
+        </aside>
+
+        <main class="right">
+          <div class="section">
+            <h3><span class="dot"></span>Summary</h3>
+            <div class="summary" id="r-summary">Write a short summary highlighting your experience, strengths, and the value you bring.</div>
+          </div>
+
+          <div class="section">
+            <h3><span class="dot"></span>Experience</h3>
+            <div id="r-exp"></div>
+          </div>
+
+          <div class="section">
+            <h3><span class="dot"></span>Education</h3>
+            <div id="r-edu"></div>
+          </div>
+
+          <div class="section">
+            <h3><span class="dot"></span>Projects</h3>
+            <div id="r-proj"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <template id="tpl-exp">
+    <div class="card fieldset" style="background:#071024;margin-bottom:10px;padding:10px;border-radius:10px;">
+      <div class="grid-2">
+        <div class="field"><label>Role</label><input class="role" placeholder="Frontend Developer"/></div>
+        <div class="field"><label>Company</label><input class="company" placeholder="Acme Pvt Ltd"/></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Start</label><input class="start" placeholder="Jun 2023"/></div>
+        <div class="field"><label>End</label><input class="end" placeholder="Present"/></div>
+      </div>
+      <div class="field"><label>Highlights (• separated)</label><textarea class="bullets" placeholder="Built X; Improved Y; Reduced Z"></textarea></div>
+      <div class="toolbar"><button class="btn ghost remove">Remove</button></div>
+    </div>
+  </template>
+
+  <template id="tpl-edu">
+    <div class="card fieldset" style="background:#071024;margin-bottom:10px;padding:10px;border-radius:10px;">
+      <div class="grid-2">
+        <div class="field"><label>Degree</label><input class="degree" placeholder="B.E. CSE"/></div>
+        <div class="field"><label>School</label><input class="school" placeholder="Anna University"/></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Start</label><input class="start" placeholder="2021"/></div>
+        <div class="field"><label>End</label><input class="end" placeholder="2025"/></div>
+      </div>
+      <div class="field"><label>Notes (optional)</label><input class="notes" placeholder="CGPA 8.2"/></div>
+      <div class="toolbar"><button class="btn ghost remove">Remove</button></div>
+    </div>
+  </template>
+
+  <template id="tpl-proj">
+    <div class="card fieldset" style="background:#071024;margin-bottom:10px;padding:10px;border-radius:10px;">
+      <div class="grid-2">
+        <div class="field"><label>Project</label><input class="name" placeholder="AI Resume Builder"/></div>
+        <div class="field"><label>Link</label><input class="link" placeholder="https://..."/></div>
+      </div>
+      <div class="field"><label>Description</label><textarea class="desc" placeholder="What it does, tech used, outcome"></textarea></div>
+      <div class="toolbar"><button class="btn ghost remove">Remove</button></div>
+    </div>
+  </template>
+
+  <script>
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const byId = id => document.getElementById(id);
+
+    function addFieldset(listId, tplId) {
+      const list = byId(listId);
+      const node = byId(tplId).content.cloneNode(true);
+      list.appendChild(node);
+      const last = list.lastElementChild;
+      const rem = last.querySelector('.remove');
+      if(rem) rem.onclick = (e) => e.currentTarget.closest('.fieldset').remove();
+    }
+    byId('add-exp').onclick = () => addFieldset('exp-list','tpl-exp');
+    byId('add-edu').onclick = () => addFieldset('edu-list','tpl-edu');
+    byId('add-proj').onclick = () => addFieldset('proj-list','tpl-proj');
+
+    byId('photo').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = byId('avatar');
+        img.src = reader.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function parseBullets(text) {
+      if(!text) return [];
+      return text.split(/\n|;|•/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function shade(hex, percent) {
+      const f = parseInt(hex.slice(1),16), t = percent<0?0:255, p = Math.abs(percent)/100;
+      const R = Math.round((t - (f>>16)) * p) + (f>>16);
+      const G = Math.round((t - (f>>8 & 0x00FF)) * p) + (f>>8 & 0x00FF);
+      const B = Math.round((t - (f & 0x0000FF)) * p) + (f & 0x0000FF);
+      return `#${(R<<16|G<<8|B).toString(16).padStart(6,'0')}`;
+    }
+
+    function applyAccent(color) {
+      if(!color) color = '#22d3ee';
+      document.documentElement.style.setProperty('--accent', color);
+      document.documentElement.style.setProperty('--accent-2', shade(color, 12));
+    }
+
+
+    function render() {
+
+      $('#resume').className = 'resume ' + byId('tpl').value;
+      const acc = byId('accent').value || '#22d3ee';
+      applyAccent(acc);
+
+    
+      $('#r-name').textContent = byId('name').value || 'Your Name';
+      $('#r-title').textContent = byId('headline').value || 'Your Headline';
+
+    
+      const email = byId('email').value.trim();
+      const phone = byId('phone').value.trim();
+      const location = byId('location').value.trim();
+      const links = byId('links').value.trim();
+      const c = [];
+      if(email) c.push(`<div>📧 <a href="mailto:${email}">${email}</a></div>`);
+      if(phone) c.push(`<div>📞 <a href="tel:${phone}">${phone}</a></div>`);
+      if(location) c.push(`<div>📍 ${location}</div>`);
+      if(links) links.split(/,|\s+/).map(s=>s.trim()).filter(Boolean).forEach(l=> {
+        const href = l.startsWith('http') ? l : (l.startsWith('www') ? 'https://'+l : 'https://'+l);
+        c.push(`<div>🔗 <a href="${href}" target="_blank" rel="noreferrer">${l}</a></div>`);
+      });
+      $('#r-contact').innerHTML = c.join('');
+
+
+      $('#r-summary').textContent = byId('summary').value || 'Write a short summary highlighting your experience, strengths, and the value you bring.';
+
+  
+      const skills = byId('skills').value.split(',').map(s=>s.trim()).filter(Boolean);
+      $('#r-skills').innerHTML = skills.map(s=>`<span class="tag">${s}</span>`).join('');
+
+
+      const expHtml = $$('#exp-list .fieldset').map(fs => {
+        const role = $('.role', fs).value;
+        const company = $('.company', fs).value;
+        const start = $('.start', fs).value;
+        const end = $('.end', fs).value || 'Present';
+        const bullets = parseBullets($('.bullets', fs).value);
+        return `<div class="exp-item">
+          <h4>${role || ''} ${company ? '— ' + company : ''}</h4>
+          <div class="meta">${[start, end].filter(Boolean).join(' · ')}</div>
+          <ul class="clean">${bullets.map(b=>`<li class="bullet">• ${b}</li>`).join('')}</ul>
+        </div>`;
+      }).join('');
+      $('#r-exp').innerHTML = expHtml || '<div class="small" style="color:#64748b">Add your work experience to showcase impact.</div>';
+
+    
+      const eduHtml = $$('#edu-list .fieldset').map(fs => {
+        const degree = $('.degree', fs).value;
+        const school = $('.school', fs).value;
+        const start = $('.start', fs).value;
+        const end = $('.end', fs).value;
+        const notes = $('.notes', fs).value;
+        return `<div class="edu-item">
+          <h4>${degree || ''} ${school ? '— ' + school : ''}</h4>
+          <div class="meta">${[start, end].filter(Boolean).join(' · ')}${notes ? ' · ' + notes : ''}</div>
+        </div>`;
+      }).join('');
+      $('#r-edu').innerHTML = eduHtml || '';
+
+      const projHtml = $$('#proj-list .fieldset').map(fs => {
+        const name = $('.name', fs).value;
+        const link = $('.link', fs).value;
+        const desc = $('.desc', fs).value;
+        const linkHtml = link ? `<a href="${link}" target="_blank" rel="noreferrer">${link}</a>` : '';
+        return `<div class="proj-item">
+          <h4>${name || 'Project'}</h4>
+          <div class="meta">${linkHtml}</div>
+          <div>${desc || ''}</div>
+        </div>`;
+      }).join('');
+      $('#r-proj').innerHTML = projHtml || '';
+    }
+
+    byId('btn-generate').onclick = render;
+    ['name','headline','email','phone','location','links','summary','skills','tpl','accent']
+      .forEach(id => byId(id).addEventListener('input', render));
+
+
+    const accentInput = byId('accent');
+    accentInput.addEventListener('input', (e) => { applyAccent(e.target.value); render(); });
+
+
+    byId('btn-save').onclick = () => {
+      const data = collectData();
+      localStorage.setItem('resumeDraft', JSON.stringify(data));
+      alert('Draft saved to your browser.');
+    };
+    byId('btn-load').onclick = () => {
+      const raw = localStorage.getItem('resumeDraft');
+      if(!raw) return alert('No draft found.');
+      applyData(JSON.parse(raw));
+      render();
+    };
+    byId('btn-clear').onclick = () => {
+      if(!confirm('Clear all fields?')) return;
+      localStorage.removeItem('resumeDraft');
+      location.reload();
+    };
+
+    function collectData(){
+      return {
+        tpl: byId('tpl').value,
+        accent: byId('accent').value,
+        name: byId('name').value,
+        headline: byId('headline').value,
+        email: byId('email').value,
+        phone: byId('phone').value,
+        location: byId('location').value,
+        links: byId('links').value,
+        summary: byId('summary').value,
+        skills: byId('skills').value,
+        photo: byId('avatar').src || '',
+        exp: $$('#exp-list .fieldset').map(fs => ({
+          role: $('.role', fs).value,
+          company: $('.company', fs).value,
+          start: $('.start', fs).value,
+          end: $('.end', fs).value,
+          bullets: $('.bullets', fs).value,
+        })),
+        edu: $$('#edu-list .fieldset').map(fs => ({
+          degree: $('.degree', fs).value,
+          school: $('.school', fs).value,
+          start: $('.start', fs).value,
+          end: $('.end', fs).value,
+          notes: $('.notes', fs).value,
+        })),
+        proj: $$('#proj-list .fieldset').map(fs => ({
+          name: $('.name', fs).value,
+          link: $('.link', fs).value,
+          desc: $('.desc', fs).value,
+        })),
+      };
+    }
+
+    function applyData(d){
+      byId('tpl').value = d.tpl || 't-modern';
+      byId('accent').value = d.accent || '#22d3ee';
+      byId('name').value = d.name || '';
+      byId('headline').value = d.headline || '';
+      byId('email').value = d.email || '';
+      byId('phone').value = d.phone || '';
+      byId('location').value = d.location || '';
+      byId('links').value = d.links || '';
+      byId('summary').value = d.summary || '';
+      byId('skills').value = d.skills || '';
+      if(d.photo){ const img = byId('avatar'); img.src = d.photo; img.style.display='block'; }
+
+      byId('exp-list').innerHTML = '';
+      (d.exp||[]).forEach(e=>{
+        addFieldset('exp-list','tpl-exp');
+        const fs = byId('exp-list').lastElementChild;
+        if(fs){ $('.role', fs).value = e.role||''; $('.company', fs).value = e.company||''; $('.start', fs).value = e.start||''; $('.end', fs).value = e.end||''; $('.bullets', fs).value = e.bullets||''; }
+      });
+
+      byId('edu-list').innerHTML = '';
+      (d.edu||[]).forEach(e=>{
+        addFieldset('edu-list','tpl-edu');
+        const fs = byId('edu-list').lastElementChild;
+        if(fs){ $('.degree', fs).value = e.degree||''; $('.school', fs).value = e.school||''; $('.start', fs).value = e.start||''; $('.end', fs).value = e.end||''; $('.notes', fs).value = e.notes||''; }
+      });
+
+      byId('proj-list').innerHTML = '';
+      (d.proj||[]).forEach(e=>{
+        addFieldset('proj-list','tpl-proj');
+        const fs = byId('proj-list').lastElementChild;
+        if(fs){ $('.name', fs).value = e.name||''; $('.link', fs).value = e.link||''; $('.desc', fs).value = e.desc||''; }
+      });
+    }
+
+    byId('btn-print').onclick = () => { render(); setTimeout(()=>window.print(), 60); };
+
+    byId('btn-random').onclick = () => {
+      applyData({
+        tpl: 't-modern',
+        accent: '#22d3ee',
+        name: 'Puthinkumar G',
+        headline: 'Web Developer • Designer • Programmer',
+        email: 'puthin2006kumar@email.com',
+        phone: '7010514529',
+        location: 'Tamil Nadu, IN',
+        links: 'https://linkedin.com/in/puthin https://github.com/puthin',
+        summary: 'Frontend developer focused on building fast, accessible, and beautiful web apps. Loves React, animations, and clean UI. Built 10+ projects and contributed to open-source.',
+        skills: 'HTML, CSS, JavaScript, React, Tailwind, Node.js, Git, REST API',
+        exp: [
+          { role: 'Frontend Developer', company: 'NeoTech', start: 'Jul 2024', end: 'Present', bullets: 'Built responsive UI; Implemented component library; Improved Lighthouse score from 62 → 95' },
+          { role: 'Web Developer Intern', company: 'Spark Labs', start: 'Jan 2024', end: 'Jun 2024', bullets: 'Developed landing pages; Automated build pipeline; Wrote testing utilities' },
+        ],
+        edu: [ { degree: 'B.E. Computer Science and Engineering', school: 'Anna University', start: '2021', end: '2025', notes: 'CGPA 8.2' } ],
+        proj: [
+          { name: 'AI Resume Builder', link: 'https://example.com', desc: 'Single-file HTML app that turns user input into a polished resume with print-to-PDF.' },
+          { name: 'Portfolio Website', link: 'https://example.com', desc: 'Modern portfolio with dark/light mode and animations.' }
+        ],
+      });
+      render();
+    };
+
+    addFieldset('exp-list','tpl-exp');
+    addFieldset('edu-list','tpl-edu');
+    addFieldset('proj-list','tpl-proj');
+    applyAccent(byId('accent').value);
+    render();
+  </script>
+</body>
+</html>
